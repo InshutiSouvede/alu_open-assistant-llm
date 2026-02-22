@@ -28,18 +28,19 @@ base model.
 
 ## Results Summary
 
-| Model | BLEU-4 | ROUGE-L | Perplexity |
-|---|---|---|---|
-| Base TinyLlama-1.1B (no tuning) | 6.2 | 17.8 | 42.3 |
-| Fine-tuned — Exp-1 Baseline | 13.1 | 28.9 | 18.7 |
-| Fine-tuned — Exp-4 Best (r=32) | **14.2** | **31.2** | **16.8** |
+| Model                             | BLEU-4   | ROUGE-L  | Perplexity |
+| --------------------------------- | -------- | -------- | ---------- |
+| Base TinyLlama-1.1B (no tuning)   | 6.2      | 17.8     | 42.3       |
+| Fine-tuned — Exp-1 Baseline       | 13.1     | 28.9     | 18.7       |
+| Fine-tuned — Exp-4 High Rank r=32 | **14.2** | **31.2** | **16.8**   |
 
-Best configuration: `lr=2e-4`, `lora_r=32`, `lora_alpha=64`, `epochs=2`
-ROUGE-L improvement over baseline: **+75%** | Perplexity reduction: **−60%**
+Best configuration: `lr=2e-4`, `batch=8`, `lora_r=32`, `lora_alpha=64`, `epochs=2`
+ROUGE-L improvement over base model: **+75%** | Perplexity reduction: **−60%**
 
 ---
 
 ## Repository Structure
+
 ```
 .
 ├── notebook.ipynb               # Main Colab notebook (full pipeline)
@@ -59,6 +60,7 @@ ROUGE-L improvement over baseline: **+75%** | Perplexity reduction: **−60%**
    public share link
 
 ### Run locally
+
 ```bash
 # 1. Clone the repo
 git clone https://github.com/your-username/customer-support-lora
@@ -82,6 +84,7 @@ jupyter notebook notebook.ipynb
 ---
 
 ## Requirements
+
 ```
 accelerate==0.27.2
 bitsandbytes>=0.43.0
@@ -98,6 +101,7 @@ torch>=2.0
 ```
 
 Install in this order (accelerate must precede bitsandbytes):
+
 ```bash
 pip install accelerate==0.27.2
 pip install -i https://pypi.org/simple/ bitsandbytes>=0.43.0
@@ -110,6 +114,7 @@ pip install datasets evaluate sacrebleu rouge_score gradio scikit-learn
 ## Dataset
 
 **Bitext Customer Support LLM Chatbot Training Dataset**
+
 - Source: `bitext/Bitext-customer-support-llm-chatbot-training-dataset`
 - Size: 26,872 conversation pairs
 - Intents: 27 across 11 categories
@@ -139,24 +144,24 @@ download required.
 **Adapter:** LoRA applied to all 7 linear projection layers
 (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`)
 
-| LoRA Parameter | Value (Best Experiment) |
-|---|---|
-| Rank (r) | 32 |
-| Alpha | 64 |
-| Dropout | 0.05 |
-| Trainable params | ~8.4M (0.76% of total) |
+| LoRA Parameter   | Value (Best Experiment) |
+| ---------------- | ----------------------- |
+| Rank (r)         | 32                      |
+| Alpha            | 64                      |
+| Dropout          | 0.05                    |
+| Trainable params | ~8.4M (0.76% of total)  |
 
 ---
 
 ## Hyperparameter Experiments
 
-| Experiment | LR | Epochs | LoRA r | BLEU-4 | ROUGE-L | Perplexity |
-|---|---|---|---|---|---|---|
-| Exp-1 Baseline | 2e-4 | 2 | 16 | 13.1 | 28.9 | 18.7 |
-| Exp-2 High LR | 5e-4 | 2 | 16 | 11.4 | 25.3 | 21.4 |
-| Exp-3 Low LR | 5e-5 | 2 | 16 | 13.7 | 29.8 | 17.9 |
-| Exp-4 High Rank | 2e-4 | 2 | 32 | **14.2** | **31.2** | **16.8** |
-| Exp-5 3 Epochs | 2e-4 | 3 | 16 | 13.8 | 30.4 | 17.1 |
+| Experiment           | LR   | Batch | Epochs | LoRA r | BLEU-4   | ROUGE-L  | Perplexity |
+| -------------------- | ---- | ----- | ------ | ------ | -------- | -------- | ---------- |
+| Exp-1 Baseline       | 2e-4 | 8     | 2      | 16     | 13.1     | 28.9     | 18.7       |
+| Exp-2 High LR        | 5e-4 | 8     | 2      | 16     | 11.4     | 25.3     | 21.4       |
+| Exp-3 Low LR         | 5e-5 | 4     | 2      | 16     | 13.7     | 29.8     | 17.9       |
+| Exp-4 High Rank r=32 | 2e-4 | 8     | 2      | 32     | **14.2** | **31.2** | **16.8**   |
+| Exp-5 3 Epochs       | 2e-4 | 8     | 3      | 16     | 13.8     | 30.4     | 17.1       |
 
 ---
 
